@@ -294,6 +294,7 @@ h1 > span:last-child {
 
 .hero-visual {
   position: relative;
+  z-index: 6;
   width: 100%;
   max-width: 560px;
   height: 510px;

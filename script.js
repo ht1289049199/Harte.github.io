@@ -1,6 +1,7 @@
 (() => {
   const cards = [...document.querySelectorAll('[data-draggable]')];
   const visual = document.querySelector('.hero-visual');
+  const header = document.querySelector('.site-header');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let topLayer = 10;
 
@@ -13,9 +14,14 @@
     });
   };
 
-  const keepInsideVisual = (card, x, y) => {
+  const keepInsideViewport = (card, x, y) => {
     const visualBounds = visual.getBoundingClientRect();
     const cardBounds = card.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const viewportLeft = viewport?.offsetLeft || 0;
+    const viewportTop = viewport?.offsetTop || 0;
+    const viewportWidth = viewport?.width || document.documentElement.clientWidth;
+    const viewportHeight = viewport?.height || window.innerHeight;
     const scaleX = visualBounds.width / visual.offsetWidth || 1;
     const scaleY = visualBounds.height / visual.offsetHeight || 1;
     const renderedX = Number.parseFloat(card.style.getPropertyValue('--drag-x')) || 0;
@@ -23,11 +29,12 @@
     const baseLeft = cardBounds.left - renderedX * scaleX;
     const baseTop = cardBounds.top - renderedY * scaleY;
     const padding = 12;
+    const topBoundary = Math.max(viewportTop + padding, header.getBoundingClientRect().bottom + padding);
 
-    const minX = (visualBounds.left + padding - baseLeft) / scaleX;
-    const maxX = (visualBounds.right - padding - cardBounds.width - baseLeft) / scaleX;
-    const minY = (visualBounds.top + padding - baseTop) / scaleY;
-    const maxY = (visualBounds.bottom - padding - cardBounds.height - baseTop) / scaleY;
+    const minX = (viewportLeft + padding - baseLeft) / scaleX;
+    const maxX = (viewportLeft + viewportWidth - padding - cardBounds.width - baseLeft) / scaleX;
+    const minY = (topBoundary - baseTop) / scaleY;
+    const maxY = (viewportTop + viewportHeight - padding - cardBounds.height - baseTop) / scaleY;
 
     return {
       x: Math.min(Math.max(x, Math.min(minX, maxX)), Math.max(minX, maxX)),
@@ -64,10 +71,13 @@
     card.addEventListener('pointermove', (event) => {
       if (event.pointerId !== activePointer) return;
 
-      const next = keepInsideVisual(
+      const visualBounds = visual.getBoundingClientRect();
+      const scaleX = visualBounds.width / visual.offsetWidth || 1;
+      const scaleY = visualBounds.height / visual.offsetHeight || 1;
+      const next = keepInsideViewport(
         card,
-        startCardX + event.clientX - startPointerX,
-        startCardY + event.clientY - startPointerY
+        startCardX + (event.clientX - startPointerX) / scaleX,
+        startCardY + (event.clientY - startPointerY) / scaleY
       );
       currentX = next.x;
       currentY = next.y;
@@ -104,7 +114,7 @@
       event.preventDefault();
       const existingX = Number.parseFloat(card.style.getPropertyValue('--drag-x')) || 0;
       const existingY = Number.parseFloat(card.style.getPropertyValue('--drag-y')) || 0;
-      const next = keepInsideVisual(card, existingX + direction[0], existingY + direction[1]);
+      const next = keepInsideViewport(card, existingX + direction[0], existingY + direction[1]);
       card.style.setProperty('--drag-x', `${next.x}px`);
       card.style.setProperty('--drag-y', `${next.y}px`);
       card.style.zIndex = ++topLayer;
