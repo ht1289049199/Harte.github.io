@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Harte is a UI/UX designer crafting thoughtful digital experiences through strategy, interaction, and visual design.">
+  <title>Harte — UI/UX Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#top" aria-label="Harte home">HARTE<span>.</span></a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#process">Process</a>
+      </nav>
+
+      <a class="header-cta" href="https://github.com/ht1289049199" target="_blank" rel="noreferrer" aria-label="Visit Harte's GitHub profile">
+        GitHub
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="hero-copy" id="about">
+          <p class="eyebrow"><span aria-hidden="true"></span> Independent designer · 2026</p>
+
+          <h1 id="hero-title">
+            <span class="gradient-text">Creative</span>
+            <span>UI/UX Designer</span>
+          </h1>
+
+          <p class="hero-description">
+            I turn complex problems into thoughtful digital experiences—blending strategy, interaction, and visual craft to make products people enjoy using.
+          </p>
+
+          <a class="primary-cta" href="https://github.com/ht1289049199" target="_blank" rel="noreferrer" aria-label="Connect with Harte on GitHub">
+            Let's work together
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="hero-visual" id="work" aria-label="Interactive design tools, portrait, and workflow cards">
+          <article class="note-card note-card--tools" data-draggable data-layer="1" style="--delay: 320ms" tabindex="0" aria-label="Draggable design toolkit card. Drag it or use the arrow keys to move it.">
+            <div class="note-pin" aria-hidden="true"></div>
+            <p class="card-kicker">01 / CAPABILITIES</p>
+            <h2>Design toolkit</h2>
+            <ul>
+              <li><span>01</span> Product strategy</li>
+              <li><span>02</span> UI/UX design</li>
+              <li><span>03</span> Prototyping</li>
+              <li><span>04</span> Design systems</li>
+            </ul>
+          </article>
+
+          <article class="portrait-card" data-draggable data-layer="3" style="--delay: 460ms" tabindex="0" aria-label="Draggable portrait card. Drag it or use the arrow keys to move it.">
+            <div class="portrait-image">
+              <img src="assets/portrait.jpg" alt="Creative portrait from Unsplash" width="900" height="900" draggable="false">
+            </div>
+            <div class="portrait-caption">
+              <span>Portrait / Unsplash</span>
+              <span>2026</span>
+            </div>
+          </article>
+
+          <article class="note-card note-card--workflow" id="process" data-draggable data-layer="1" style="--delay: 600ms" tabindex="0" aria-label="Draggable workflow card. Drag it or use the arrow keys to move it.">
+            <div class="note-pin" aria-hidden="true"></div>
+            <p class="card-kicker">02 / PROCESS</p>
+            <h2>Workflow</h2>
+            <ol>
+              <li><span>01</span> Discover</li>
+              <li><span>02</span> Define</li>
+              <li><span>03</span> Design</li>
+              <li><span>04</span> Deliver</li>
+            </ol>
+          </article>
+
+          <p class="drag-hint" aria-hidden="true"><span></span> Drag to rearrange · Arrow keys work too</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
