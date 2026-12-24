@@ -30,33 +30,33 @@
     if (!openButton) return;
 
     const navigation = [
-      ['Home', 'index.html', 'home'],
-      ['About', 'about.html', 'about'],
-      ['Courses', 'courses.html', 'courses'],
-      ['Resources', 'resources.html', 'resources']
+      ['首页', 'index.html', 'home'],
+      ['关于', 'about.html', 'about'],
+      ['课程', 'courses.html', 'courses'],
+      ['资源', 'resources.html', 'resources']
     ];
     const overlay = document.createElement('div');
     overlay.className = 'menu-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'Site menu');
+    overlay.setAttribute('aria-label', '网站菜单');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.innerHTML = `
-      <button class="menu-backdrop" type="button" data-menu-close aria-label="Close menu"></button>
-      <div class="menu-brand" aria-hidden="true"><strong>Sukyn_3D</strong><span>Independent design studio.</span></div>
+      <button class="menu-backdrop" type="button" data-menu-close aria-label="关闭菜单"></button>
+      <div class="menu-brand" aria-hidden="true"><strong>Sukyn_3D</strong><span>独立设计工作室。</span></div>
       <div class="menu-panel">
-        <button class="menu-close" type="button" data-menu-close aria-label="Close menu">×</button>
-        <p class="menu-label">MENU</p>
-        <nav class="menu-nav" aria-label="Overlay navigation">
+        <button class="menu-close" type="button" data-menu-close aria-label="关闭菜单">×</button>
+        <p class="menu-label">菜单</p>
+        <nav class="menu-nav" aria-label="覆盖导航">
           ${navigation.map(([label, href, id]) => `<a href="${href}"${page === id ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
         </nav>
         <div class="menu-footer">
-          <div class="menu-socials" aria-label="Explore disciplines">
-            <a href="works.html?filter=3D" aria-label="Explore 3D work">3D</a>
-            <a href="works.html?filter=Motion" aria-label="Explore motion work">M</a>
-            <a href="works.html?filter=AI" aria-label="Explore AI work">AI</a>
+          <div class="menu-socials" aria-label="探索领域">
+            <a href="works.html?filter=3D" aria-label="探索 3D 作品">3D</a>
+            <a href="works.html?filter=Motion" aria-label="探索动态作品">动</a>
+            <a href="works.html?filter=AI" aria-label="探索 AI 作品">AI</a>
           </div>
-          <span>© 2026 SUKYN VISUAL PRACTICE</span>
+          <span>© 2026 SUKYN 视觉实践</span>
         </div>
       </div>`;
     document.body.appendChild(overlay);
@@ -101,7 +101,7 @@
   };
 
   const workCardMarkup = (item) => `
-    <a class="work-card" href="${projectURL(item)}" data-ratio="${escapeHTML(item.ratio)}" aria-label="View ${escapeHTML(item.title)}">
+    <a class="work-card" href="${projectURL(item)}" data-ratio="${escapeHTML(item.ratio)}" aria-label="查看 ${escapeHTML(item.title)}">
       <div class="work-card-media"><img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.shortTitle)}" loading="lazy"></div>
       <div class="work-card-caption">
         <div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.format)}</small></div>
@@ -115,7 +115,7 @@
     if (!ribbon || !scene) return;
 
     ribbon.innerHTML = data.projects.map((item, index) => `
-      <a class="ribbon-card" href="${projectURL(item)}" aria-label="View ${escapeHTML(item.title)}" style="--card-index: ${index}">
+      <a class="ribbon-card" href="${projectURL(item)}" aria-label="查看 ${escapeHTML(item.title)}" style="--card-index: ${index}">
         <div class="ribbon-card-surface">
           <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.shortTitle)}" ${index > 5 ? 'loading="lazy"' : ''} draggable="false">
           <div class="ribbon-card-caption"><span>${escapeHTML(item.shortTitle)}</span><span>${escapeHTML(item.year)} ↗</span></div>
@@ -240,7 +240,7 @@
     const render = () => {
       const visible = activeFilter === 'All' ? data.projects : data.projects.filter((item) => item.category === activeFilter);
       grid.innerHTML = visible.map(workCardMarkup).join('');
-      count.textContent = `${visible.length} ${visible.length === 1 ? 'PROJECT' : 'PROJECTS'}`;
+      count.textContent = `${visible.length} ${visible.length === 1 ? '个项目' : '个项目'}`;
       buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === activeFilter)));
     };
 
@@ -257,11 +257,11 @@
     const container = document.querySelector('#collection-list');
     if (!container || !['courses', 'resources'].includes(page)) return;
     container.innerHTML = data[page].map((item) => `
-      <a class="collection-card" href="${projectURL(item)}" aria-label="Open ${escapeHTML(item.title)}">
+      <a class="collection-card" href="${projectURL(item)}" aria-label="打开 ${escapeHTML(item.title)}">
         <div class="collection-card-image"><img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.shortTitle)}" loading="lazy"></div>
         <div class="collection-card-meta">
           <div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.role)}</small></div>
-          <span>OPEN ↗</span>
+          <span>打开 ↗</span>
         </div>
       </a>`).join('');
   };
