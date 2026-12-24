@@ -266,9 +266,55 @@
       </a>`).join('');
   };
 
+  const initCursorGlow = () => {
+    if (reducedMotion) return;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const hoverable = window.matchMedia('(hover: hover)').matches;
+    if (!finePointer || !hoverable) return;
+
+    const glow = document.createElement('div');
+    glow.className = 'cursor-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glow);
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let currentX = targetX;
+    let currentY = targetY;
+    let visible = false;
+    let rafId = null;
+
+    window.addEventListener('pointermove', (event) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!visible) {
+        visible = true;
+        glow.classList.add('is-visible');
+        currentX = targetX;
+        currentY = targetY;
+      }
+    });
+
+    window.addEventListener('pointerdown', () => glow.classList.add('is-pressed'));
+    window.addEventListener('pointerup', () => glow.classList.remove('is-pressed'));
+    window.addEventListener('pointerleave', () => {
+      visible = false;
+      glow.classList.remove('is-visible');
+    });
+
+    const loop = () => {
+      currentX += (targetX - currentX) * 0.22;
+      currentY += (targetY - currentY) * 0.22;
+      glow.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+      rafId = window.requestAnimationFrame(loop);
+    };
+    rafId = window.requestAnimationFrame(loop);
+  };
+
   initClock();
   initMenu();
   initHome();
   initWorks();
   initCollection();
+  initCursorGlow();
 })();

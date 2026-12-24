@@ -234,6 +234,29 @@ a:focus-visible, button:focus-visible {
 .loader-enter .enter-cursor { fill: none; stroke: #2a2f33; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .loader-enter span { position: relative; font-family: var(--font-mono); font-size: var(--fs-caption2); font-weight: 500; letter-spacing: 0.08em; }
 
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(117, 219, 224, 0.55) 0%, rgba(117, 219, 224, 0.22) 34%, rgba(117, 219, 224, 0) 68%);
+  mix-blend-mode: screen;
+  transition: opacity 300ms var(--ease-hig), width 220ms var(--ease-hig), height 220ms var(--ease-hig), margin 220ms var(--ease-hig);
+  will-change: transform;
+}
+.cursor-glow.is-visible { opacity: 1; }
+.cursor-glow.is-pressed { width: 180px; height: 180px; margin: -90px 0 0 -90px; }
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-glow { display: none; }
+}
+
 .home-stage { position: relative; height: 100svh; min-height: 640px; overflow: hidden; }
 .hero-tagline {
   position: absolute;
