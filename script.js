@@ -1,131 +1,223 @@
 (() => {
-  const cards = [...document.querySelectorAll('[data-draggable]')];
-  const visual = document.querySelector('.hero-visual');
-  const header = document.querySelector('.site-header');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let topLayer = 10;
+  const data = window.SUKYN_DATA;
+  const page = document.body.dataset.page;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const resetCards = () => {
-    cards.forEach((card) => {
-      card.style.setProperty('--drag-x', '0px');
-      card.style.setProperty('--drag-y', '0px');
-      card.style.zIndex = card.dataset.layer;
-      card.classList.remove('is-dragging');
+  const escapeHTML = (value) => String(value).replace(/[&<>'"]/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "'": "&#39;",
+    '"': "&quot;"
+  })[character]);
+
+  const projectURL = (item) => `project.html?id=${encodeURIComponent(item.id)}`;
+
+  const initClock = () => {
+    const clocks = document.querySelectorAll('[data-clock]');
+    if (!clocks.length) return;
+    const formatter = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const update = () => clocks.forEach((clock) => {
+      clock.textContent = formatter.format(new Date());
+      clock.setAttribute('datetime', new Date().toISOString());
     });
+    update();
+    window.setInterval(update, 30000);
   };
 
-  const keepInsideViewport = (card, x, y) => {
-    const visualBounds = visual.getBoundingClientRect();
-    const cardBounds = card.getBoundingClientRect();
-    const viewport = window.visualViewport;
-    const viewportLeft = viewport?.offsetLeft || 0;
-    const viewportTop = viewport?.offsetTop || 0;
-    const viewportWidth = viewport?.width || document.documentElement.clientWidth;
-    const viewportHeight = viewport?.height || window.innerHeight;
-    const scaleX = visualBounds.width / visual.offsetWidth || 1;
-    const scaleY = visualBounds.height / visual.offsetHeight || 1;
-    const renderedX = Number.parseFloat(card.style.getPropertyValue('--drag-x')) || 0;
-    const renderedY = Number.parseFloat(card.style.getPropertyValue('--drag-y')) || 0;
-    const baseLeft = cardBounds.left - renderedX * scaleX;
-    const baseTop = cardBounds.top - renderedY * scaleY;
-    const padding = 12;
-    const topBoundary = Math.max(viewportTop + padding, header.getBoundingClientRect().bottom + padding);
+  const initMenu = () => {
+    const openButton = document.querySelector('[data-menu-open]');
+    if (!openButton) return;
 
-    const minX = (viewportLeft + padding - baseLeft) / scaleX;
-    const maxX = (viewportLeft + viewportWidth - padding - cardBounds.width - baseLeft) / scaleX;
-    const minY = (topBoundary - baseTop) / scaleY;
-    const maxY = (viewportTop + viewportHeight - padding - cardBounds.height - baseTop) / scaleY;
+    const navigation = [
+      ['Home', 'index.html', 'home'],
+      ['About', 'about.html', 'about'],
+      ['Courses', 'courses.html', 'courses'],
+      ['Resources', 'resources.html', 'resources']
+    ];
+    const overlay = document.createElement('div');
+    overlay.className = 'menu-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Site menu');
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = `
+      <button class="menu-backdrop" type="button" data-menu-close aria-label="Close menu"></button>
+      <div class="menu-brand" aria-hidden="true"><strong>Sukyn_3D</strong><span>Independent design studio.</span></div>
+      <div class="menu-panel">
+        <button class="menu-close" type="button" data-menu-close aria-label="Close menu">×</button>
+        <p class="menu-label">MENU</p>
+        <nav class="menu-nav" aria-label="Overlay navigation">
+          ${navigation.map(([label, href, id]) => `<a href="${href}"${page === id ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+        </nav>
+        <div class="menu-footer">
+          <div class="menu-socials" aria-label="Explore disciplines">
+            <a href="works.html?filter=3D" aria-label="Explore 3D work">3D</a>
+            <a href="works.html?filter=Motion" aria-label="Explore motion work">M</a>
+            <a href="works.html?filter=AI" aria-label="Explore AI work">AI</a>
+          </div>
+          <span>© 2026 SUKYN VISUAL PRACTICE</span>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
 
-    return {
-      x: Math.min(Math.max(x, Math.min(minX, maxX)), Math.max(minX, maxX)),
-      y: Math.min(Math.max(y, Math.min(minY, maxY)), Math.max(minY, maxY))
+    let previousFocus = null;
+    const closeButtons = overlay.querySelectorAll('[data-menu-close]');
+    const closeMenu = () => {
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      openButton.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('menu-open');
+      if (previousFocus) previousFocus.focus();
     };
-  };
+    const openMenu = () => {
+      previousFocus = document.activeElement;
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      openButton.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('menu-open');
+      overlay.querySelector('.menu-close').focus();
+    };
 
-  cards.forEach((card) => {
-    let activePointer = null;
-    let startPointerX = 0;
-    let startPointerY = 0;
-    let startCardX = 0;
-    let startCardY = 0;
-    let currentX = 0;
-    let currentY = 0;
-
-    card.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || activePointer !== null) return;
-
-      activePointer = event.pointerId;
-      startPointerX = event.clientX;
-      startPointerY = event.clientY;
-      startCardX = Number.parseFloat(card.style.getPropertyValue('--drag-x')) || 0;
-      startCardY = Number.parseFloat(card.style.getPropertyValue('--drag-y')) || 0;
-      currentX = startCardX;
-      currentY = startCardY;
-
-      card.classList.add('is-dragging');
-      card.style.zIndex = ++topLayer;
-      card.setPointerCapture(activePointer);
-      event.preventDefault();
-    });
-
-    card.addEventListener('pointermove', (event) => {
-      if (event.pointerId !== activePointer) return;
-
-      const visualBounds = visual.getBoundingClientRect();
-      const scaleX = visualBounds.width / visual.offsetWidth || 1;
-      const scaleY = visualBounds.height / visual.offsetHeight || 1;
-      const next = keepInsideViewport(
-        card,
-        startCardX + (event.clientX - startPointerX) / scaleX,
-        startCardY + (event.clientY - startPointerY) / scaleY
-      );
-      currentX = next.x;
-      currentY = next.y;
-      card.style.setProperty('--drag-x', `${currentX}px`);
-      card.style.setProperty('--drag-y', `${currentY}px`);
-    });
-
-    const releaseCard = (event) => {
-      if (event.pointerId !== activePointer) return;
-      if (card.hasPointerCapture(activePointer)) {
-        card.releasePointerCapture(activePointer);
+    openButton.addEventListener('click', openMenu);
+    closeButtons.forEach((button) => button.addEventListener('click', closeMenu));
+    overlay.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeMenu();
+        return;
       }
-      activePointer = null;
-      card.classList.remove('is-dragging');
+      if (event.key !== 'Tab') return;
+      const focusable = [...overlay.querySelectorAll('a, button')].filter((element) => element.offsetParent !== null);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  };
+
+  const workCardMarkup = (item) => `
+    <a class="work-card" href="${projectURL(item)}" data-ratio="${escapeHTML(item.ratio)}" aria-label="View ${escapeHTML(item.title)}">
+      <div class="work-card-media"><img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.shortTitle)}" loading="lazy"></div>
+      <div class="work-card-caption">
+        <div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.format)}</small></div>
+        <span>${escapeHTML(item.year)}</span>
+      </div>
+    </a>`;
+
+  const initHome = () => {
+    const ribbon = document.querySelector('#project-ribbon');
+    const scene = document.querySelector('#ribbon-scene');
+    if (!ribbon || !scene) return;
+
+    ribbon.innerHTML = data.projects.map((item, index) => `
+      <a class="ribbon-card" href="${projectURL(item)}" aria-label="View ${escapeHTML(item.title)}" style="--card-index: ${index}">
+        <div class="ribbon-card-surface">
+          <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.shortTitle)}" ${index > 5 ? 'loading="lazy"' : ''} draggable="false">
+          <div class="ribbon-card-caption"><span>${escapeHTML(item.shortTitle)}</span><span>${escapeHTML(item.year)} ↗</span></div>
+        </div>
+      </a>`).join('');
+
+    let offset = 0;
+    let startX = 0;
+    let startOffset = 0;
+    let activePointer = null;
+    let dragged = false;
+    const setOffset = (value) => {
+      const limit = Math.max(320, window.innerWidth * 0.85);
+      offset = Math.min(limit, Math.max(-limit, value));
+      ribbon.style.setProperty('--ribbon-offset', `${offset}px`);
     };
 
-    card.addEventListener('pointerup', releaseCard);
-    card.addEventListener('pointercancel', releaseCard);
-    card.addEventListener('lostpointercapture', () => {
-      activePointer = null;
-      card.classList.remove('is-dragging');
-    });
-
-    card.addEventListener('keydown', (event) => {
-      const directions = {
-        ArrowLeft: [-10, 0],
-        ArrowRight: [10, 0],
-        ArrowUp: [0, -10],
-        ArrowDown: [0, 10]
-      };
-      const direction = directions[event.key];
-      if (!direction) return;
-
+    scene.addEventListener('wheel', (event) => {
+      if (window.innerWidth <= 760) return;
       event.preventDefault();
-      const existingX = Number.parseFloat(card.style.getPropertyValue('--drag-x')) || 0;
-      const existingY = Number.parseFloat(card.style.getPropertyValue('--drag-y')) || 0;
-      const next = keepInsideViewport(card, existingX + direction[0], existingY + direction[1]);
-      card.style.setProperty('--drag-x', `${next.x}px`);
-      card.style.setProperty('--drag-y', `${next.y}px`);
-      card.style.zIndex = ++topLayer;
+      setOffset(offset - (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * 0.65);
+    }, { passive: false });
+
+    scene.addEventListener('pointerdown', (event) => {
+      if (window.innerWidth <= 760 || event.button !== 0) return;
+      activePointer = event.pointerId;
+      startX = event.clientX;
+      startOffset = offset;
+      dragged = false;
+      scene.classList.add('is-dragging');
+      scene.setPointerCapture(activePointer);
     });
-  });
+    scene.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== activePointer) return;
+      const distance = event.clientX - startX;
+      if (Math.abs(distance) > 6) dragged = true;
+      setOffset(startOffset + distance);
+    });
+    const release = (event) => {
+      if (event.pointerId !== activePointer) return;
+      if (scene.hasPointerCapture(activePointer)) scene.releasePointerCapture(activePointer);
+      activePointer = null;
+      scene.classList.remove('is-dragging');
+      window.setTimeout(() => { dragged = false; }, 0);
+    };
+    scene.addEventListener('pointerup', release);
+    scene.addEventListener('pointercancel', release);
+    ribbon.addEventListener('click', (event) => {
+      if (dragged) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
 
-  if (!reducedMotion.matches) {
-    document.documentElement.classList.add('motion-ready');
-  }
+    const loader = document.querySelector('.loader');
+    if (loader) {
+      window.setTimeout(() => loader.classList.add('is-finished'), reducedMotion ? 0 : 1050);
+    }
+  };
 
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted) resetCards();
-  });
+  const initWorks = () => {
+    const grid = document.querySelector('#works-grid');
+    const filterGroup = document.querySelector('[data-filters]');
+    if (!grid || !filterGroup) return;
+    const buttons = [...filterGroup.querySelectorAll('[data-filter]')];
+    const count = document.querySelector('[data-work-count]');
+    const validFilters = buttons.map((button) => button.dataset.filter);
+    const requested = new URLSearchParams(window.location.search).get('filter');
+    let activeFilter = validFilters.includes(requested) ? requested : 'All';
+
+    const render = () => {
+      const visible = activeFilter === 'All' ? data.projects : data.projects.filter((item) => item.category === activeFilter);
+      grid.innerHTML = visible.map(workCardMarkup).join('');
+      count.textContent = `${visible.length} ${visible.length === 1 ? 'PROJECT' : 'PROJECTS'}`;
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === activeFilter)));
+    };
+
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter;
+      const url = activeFilter === 'All' ? 'works.html' : `works.html?filter=${encodeURIComponent(activeFilter)}`;
+      window.history.replaceState({}, '', url);
+      render();
+    }));
+    render();
+  };
+
+  const initCollection = () => {
+    const container = document.querySelector('#collection-list');
+    if (!container || !['courses', 'resources'].includes(page)) return;
+    container.innerHTML = data[page].map((item) => `
+      <a class="collection-card" href="${projectURL(item)}" aria-label="Open ${escapeHTML(item.title)}">
+        <div class="collection-card-image"><img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.shortTitle)}" loading="lazy"></div>
+        <div class="collection-card-meta">
+          <div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.role)}</small></div>
+          <span>OPEN ↗</span>
+        </div>
+      </a>`).join('');
+  };
+
+  initClock();
+  initMenu();
+  initHome();
+  initWorks();
+  initCollection();
 })();
