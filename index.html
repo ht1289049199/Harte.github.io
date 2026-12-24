@@ -13,8 +13,23 @@
 </head>
 <body data-page="home">
   <div class="loader" aria-hidden="true">
-    <svg class="loader-lines" viewBox="0 0 1200 600" fill="none"><path d="M-80 420C150 80 290 570 510 250S860 80 1280 330"/><path d="M-60 500C180 160 330 590 550 330S900 120 1260 410"/><path d="M-100 300C140 20 330 420 560 180S930 40 1300 220"/></svg>
-    <span class="loader-logo">Sukyn_3D</span>
+    <svg class="loader-mountains" viewBox="0 0 1200 600" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <path class="ridge ridge-1" d="M-40 470 L120 360 L260 430 L410 300 L560 410 L720 270 L880 380 L1040 300 L1240 400"/>
+      <path class="ridge ridge-2" d="M-40 520 L160 440 L320 500 L480 400 L660 490 L820 380 L980 470 L1240 430"/>
+      <path class="ridge ridge-3" d="M-40 580 L180 510 L360 560 L540 480 L720 550 L900 470 L1240 530"/>
+    </svg>
+    <div class="loader-progress" aria-hidden="true">
+      <svg class="loader-progress-ring" viewBox="0 0 100 100">
+        <circle class="ring-track" cx="50" cy="50" r="42"/>
+        <circle class="ring-value" cx="50" cy="50" r="42"/>
+      </svg>
+      <span class="loader-percent" data-loader-percent>0%</span>
+    </div>
+    <span class="loader-wordmark">Sukyn_3D</span>
+    <div class="loader-enter" data-loader-enter tabindex="0" role="button" aria-label="Enter site">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><path class="enter-cursor" d="M46 32 L46 66 M46 66 L38 56 M46 62 L54 56"/></svg>
+      <span>ENTER</span>
+    </div>
   </div>
 
   <header class="site-header">

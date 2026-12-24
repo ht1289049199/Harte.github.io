@@ -172,7 +172,58 @@
 
     const loader = document.querySelector('.loader');
     if (loader) {
-      window.setTimeout(() => loader.classList.add('is-finished'), reducedMotion ? 0 : 1050);
+      const percentEl = loader.querySelector('[data-loader-percent]');
+      const ringValue = loader.querySelector('.ring-value');
+      const enterEl = loader.querySelector('[data-loader-enter]');
+      const ringLength = 263.9;
+      const totalDuration = reducedMotion ? 0 : 4400;
+      const startTime = performance.now();
+
+      const setProgress = (value) => {
+        const clamped = Math.max(0, Math.min(100, value));
+        if (percentEl) percentEl.textContent = `${Math.round(clamped)}%`;
+        if (ringValue) {
+          ringValue.style.strokeDashoffset = String(ringLength - (ringLength * clamped) / 100);
+        }
+      };
+
+      const finishLoader = () => {
+        setProgress(100);
+        if (percentEl) {
+          const wrap = percentEl.parentElement;
+          wrap.style.opacity = '0';
+          wrap.style.transition = 'opacity 300ms var(--ease-hig)';
+        }
+        if (enterEl) enterEl.classList.add('is-ready');
+        const enterSite = () => {
+          loader.classList.add('is-finished');
+        };
+        enterEl.addEventListener('click', enterSite);
+        enterEl.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            enterSite();
+          }
+        });
+      };
+
+      if (reducedMotion) {
+        finishLoader();
+      } else {
+        const tick = (now) => {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / totalDuration);
+          // ease-out pacing so early frames stay near 0%, matching the slow 0–0.07s start
+          const eased = 1 - Math.pow(1 - t, 1.6);
+          setProgress(eased * 100);
+          if (t < 1) {
+            window.requestAnimationFrame(tick);
+          } else {
+            finishLoader();
+          }
+        };
+        window.requestAnimationFrame(tick);
+      }
     }
   };
 
